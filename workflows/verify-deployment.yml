@@ -1,0 +1,24 @@
+name: FabReady deployed browser verification
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_url:
+        description: 'Public HTTPS Vercel preview or production URL for FabReady'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FABREADY_TEST_URL: ${{ inputs.deployment_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/check_browser.py && python scripts/check_studio.py
